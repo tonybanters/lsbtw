@@ -7,10 +7,6 @@
 #include <grp.h>
 #include <time.h>
 
-struct entry {
-    char name[64];
-    struct stat st;
-};
 
 void mode_string(mode_t mode, char *str) {
     if (S_ISDIR(mode))       str[0] = 'd';
