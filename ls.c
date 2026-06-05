@@ -50,7 +50,7 @@ void print_long(const char *dir, const char *name) {
     strftime(timebuf, sizeof(timebuf), "%b %e %H:%M", tm);
 
     printf(
-        "%s %lu %s %s %ld %s %s\n",
+        "%-10s %4lu %-8s %-8s %6ld %s %s\n",
         modes,
         (unsigned long)st.st_nlink,
         user,
