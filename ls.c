@@ -159,6 +159,7 @@ int main (int argc, char *argv[]) {
             printf("%s ", sentry[i].name);
         }
     }
+    printf("\n");
 
    return 0;
 }
