@@ -1,10 +1,61 @@
 #include <stdio.h>
+#include <stdlib.h>
+#include <ctype.h>
 #include <dirent.h>
 #include <unistd.h>
 #include <sys/stat.h>
 #include <pwd.h>
 #include <grp.h>
 #include <time.h>
+
+
+typedef struct {
+     char **array;
+     size_t used;
+     size_t size;
+} Array;
+
+void initArray(Array *a, size_t initialSize) {
+     a->array = malloc(initialSize * sizeof(char*));
+     a->used = 0;
+     a->size = initialSize;
+}
+
+void insertArray(Array *a, char* element) {
+     if (a->used == a->size) {
+       a->size++;
+       a->array = realloc(a->array, a->size * sizeof(char*));
+     }
+     a->array[a->used] = malloc(255);
+     a->array[a->used++] = element;
+}
+
+void freeArray(Array *a) {
+     free(a->array);
+     a->array = NULL;
+     a->used = a->size = 0;
+}
+
+int sort_string(const void *a, const void *b)
+{
+    char const *lhs = *(const char **)a;
+    char const *rhs = *(const char **)b;
+    while (*lhs || *rhs)
+    {
+        while (*lhs && (ispunct((unsigned char)*lhs) || isspace((unsigned char)*lhs))) {
+            lhs++;
+        }
+        while (*rhs && (ispunct((unsigned char)*rhs) || isspace((unsigned char)*rhs))) {
+            rhs++;
+        }
+        if (*lhs != *rhs) {
+            return tolower((unsigned char)*lhs) - tolower((unsigned char)*rhs);
+        }
+        lhs++;
+        rhs++;
+    }
+    return 0;
+}
 
 void mode_string(mode_t mode, char *str) {
     if (S_ISDIR(mode))       str[0] = 'd';
@@ -90,16 +141,26 @@ int main (int argc, char *argv[]) {
         return 1;
     }
 
+    Array entry_list;
+    initArray(&entry_list, 1);
+
     struct dirent *entry;
     while((entry = readdir(dir)) != NULL) { 
-        if (!show_all && entry->d_name[0] == '.') continue;
+        insertArray(&entry_list, entry->d_name);
+    }
+
+    qsort(entry_list.array, entry_list.size, sizeof(entry_list.array[0]), sort_string);
+    for(size_t i = 0; i < entry_list.used; ++i) {
+        if (!show_all && entry_list.array[i][0] == '.') continue;
         if(long_format) {
-            print_long(path, entry->d_name);
+            print_long(path, entry_list.array[i]);
         }
         else {
-            printf("%s\n", entry->d_name);
+            printf("%s\n", entry_list.array[i]);
         }
     }
+
+    freeArray(&entry_list);
 
     closedir(dir);
     return 0;
