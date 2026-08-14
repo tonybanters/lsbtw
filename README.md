@@ -10,6 +10,7 @@ you should be able to take this video and implement more features to `ls`, and o
 
 ```sh
 gcc -Wall -Wextra -o lsbtw ls.c
+// or just ``make``
 
 ./lsbtw            # list the current directory
 ./lsbtw -a         # include dotfiles
